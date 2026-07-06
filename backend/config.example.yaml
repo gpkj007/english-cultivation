@@ -1,0 +1,35 @@
+server:
+  port: 8080
+  mode: debug
+  read_timeout: 30s
+  write_timeout: 30s
+
+database:
+  host: localhost
+  port: 5432
+  user: dev
+  password: dev123
+  name: english_cultivation
+  max_open_conns: 25
+  max_idle_conns: 10
+  conn_max_lifetime: 300s
+
+redis:
+  host: localhost
+  port: 6379
+  password: ""
+  db: 0
+
+jwt:
+  secret: change-this-in-production
+  expire_hours: 72
+
+ai:
+  api_key: ""
+  model: gpt-4o-mini
+  base_url: https://api.openai.com/v1
+
+speech:
+  provider: xunfei
+  app_id: ""
+  api_key: ""
