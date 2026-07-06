@@ -3,6 +3,7 @@ backend/tmp/
 backend/config.yaml
 backend/config.local.yaml
 *.exe
+backend/server
 
 # Flutter
 frontend/.dart_tool/
@@ -30,6 +31,7 @@ Thumbs.db
 # Env
 .env
 .env.local
+env/
 
 # Logs
 *.log
