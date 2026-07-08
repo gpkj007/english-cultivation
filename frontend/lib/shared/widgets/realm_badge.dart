@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../app/theme/app_theme.dart';
+import '../../core/theme/ancient_theme.dart';
 
 /// 境界徽章
 /// 按境界名首字自动配色（练气/筑基/结丹/元婴/化神/炼虚/合体）
@@ -28,7 +28,7 @@ class RealmBadge extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: palette.gradient,
         borderRadius: BorderRadius.circular(size * 0.28),
-        border: Border.all(color: AppTheme.gold.withValues(alpha: 0.6), width: 1.2),
+        border: Border.all(color: AncientColors.gold.withValues(alpha: 0.6), width: 1.2),
         boxShadow: showGlow
             ? [
                 BoxShadow(
@@ -56,7 +56,7 @@ class RealmBadge extends StatelessWidget {
                     margin: const EdgeInsets.only(left: 2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: i < subStage ? AppTheme.goldLight : Colors.white24,
+                      color: i < subStage ? const Color(0xFFF4D77A) : Colors.white24,
                     ),
                   ),
                 ),
@@ -69,7 +69,7 @@ class RealmBadge extends StatelessWidget {
                 color: Colors.white,
                 fontSize: size * 0.42,
                 fontWeight: FontWeight.bold,
-                fontFamily: 'PingFang SC',
+                fontFamily: 'SimSun',
                 shadows: const [
                   Shadow(color: Colors.black45, blurRadius: 2, offset: Offset(0, 1)),
                 ],

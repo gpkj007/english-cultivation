@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../app/theme/app_theme.dart';
+import '../../core/theme/ancient_theme.dart';
 
 /// 精力条（修仙风）
 /// 与表模型 §2.3 精力→倍率映射对齐：充盈/轻度/中度/重度/力竭
@@ -49,10 +49,12 @@ class EnergyBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(height / 2),
           child: Stack(
             children: [
-              // 底色
               Container(
                 height: height,
-                color: AppTheme.bgDarkCard,
+                decoration: BoxDecoration(
+                  color: AncientColors.subBorder,
+                  borderRadius: BorderRadius.circular(height / 2),
+                ),
               ),
               // 进度
               FractionallySizedBox(
@@ -82,7 +84,7 @@ class EnergyBar extends StatelessWidget {
                 _fatigueLabel,
                 style: TextStyle(
                   fontSize: 11.sp,
-                  color: AppTheme.textSecondary,
+                  color: AncientColors.textMuted,
                   fontFamily: 'PingFang SC',
                 ),
               ),
@@ -90,7 +92,7 @@ class EnergyBar extends StatelessWidget {
                 '$currentEnergy / $maxEnergy',
                 style: TextStyle(
                   fontSize: 11.sp,
-                  color: AppTheme.textHint,
+                  color: AncientColors.textMuted,
                   fontFamily: 'PingFang SC',
                 ),
               ),

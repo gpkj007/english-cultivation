@@ -21,9 +21,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final token = await apiClient.getToken();
     if (token != null && token.isNotEmpty) {
       state = AuthState(status: AuthStatus.authenticated);
-    } else {
-      state = AuthState(status: AuthStatus.unauthenticated);
+      return;
     }
+    final creds = await apiClient.getSavedCredentials();
+    if (creds != null) {
+      await login(creds['phone']!, creds['password']!);
+      return;
+    }
+    state = AuthState(status: AuthStatus.unauthenticated);
   }
 
   Future<void> login(String phone, String password) async {
@@ -32,6 +37,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final response = await apiClient.post('/auth/login', data: LoginRequest(phone: phone, password: password).toJson());
       final authResp = AuthResponse.fromJson(response.data);
       await apiClient.saveToken(authResp.token);
+      await apiClient.saveCredentials(phone, password);
       state = AuthState(status: AuthStatus.authenticated, accountId: authResp.accountId);
     } on DioException catch (e) {
       final msg = e.response?.data?['error'] as String? ?? _networkErrorMessage(e);
@@ -47,6 +53,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final response = await apiClient.post('/auth/register', data: RegisterRequest(phone: phone, password: password).toJson());
       final authResp = AuthResponse.fromJson(response.data);
       await apiClient.saveToken(authResp.token);
+      await apiClient.saveCredentials(phone, password);
       state = AuthState(status: AuthStatus.authenticated, accountId: authResp.accountId);
     } on DioException catch (e) {
       final msg = e.response?.data?['error'] as String? ?? _networkErrorMessage(e);
@@ -58,6 +65,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> logout() async {
     await apiClient.clearToken();
+    await apiClient.clearCredentials();
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 

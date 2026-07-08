@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/providers/character_provider.dart';
+import '../../../core/theme/ancient_theme.dart';
 import '../../../shared/widgets/energy_bar.dart';
 import '../../../shared/widgets/realm_badge.dart';
+import '../../../shared/widgets/ancient_panel.dart';
 
 class PracticeDashboardPage extends ConsumerWidget {
   const PracticeDashboardPage({super.key});
@@ -15,116 +16,152 @@ class PracticeDashboardPage extends ConsumerWidget {
     final c = state.activeCharacter;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cultivation'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person),
-            onPressed: () => context.go('/characters'),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 1.2,
+            colors: [AncientColors.bgRadial1, AncientColors.bgRadial2],
+          ),
+        ),
+        child: AncientPanel(
+          title: '修 炼 洞 府',
+          width: 800,
+          height: 600,
+          actions: [
+            GestureDetector(
+              onTap: () => context.go('/characters/info'),
+              child: const Text('个人中心 ▶', style: TextStyle(color: AncientColors.gold, fontSize: 14)),
+            ),
+          ],
+          child: c == null
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _realmCard(c.realmName, c.subStage, c.exp, c.maxExp),
+                        const SizedBox(height: 12),
+                        _energyCard(c.currentEnergy, c.maxEnergy, c.consecutiveDays, c.totalPracticeDays),
+                        const SizedBox(height: 12),
+                        const Text("今日修炼", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AncientColors.textDark, letterSpacing: 2)),
+                        const SizedBox(height: 8),
+                        if (c.currentEnergy <= 0)
+                          _energyDepletedCard()
+                        else ...[
+                          _practiceTile(Icons.menu_book, '词汇', false, () => context.go('/practice/vocab')),
+                          _practiceTile(Icons.hearing, '听力', false),
+                          _practiceTile(Icons.auto_stories, '阅读', false),
+                          _practiceTile(Icons.record_voice_over, '口语', false),
+                          _practiceTile(Icons.edit, '写作', false),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _realmCard(String realmName, int subStage, int exp, int maxExp) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AncientColors.subPanelBg,
+        border: Border.all(color: AncientColors.subBorder),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: [
+          RealmBadge(realmName: realmName, subStage: subStage),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$realmName · 第 $subStage 层', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AncientColors.textDark)),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: maxExp > 0 ? exp / maxExp : 0,
+                    backgroundColor: Colors.grey[300],
+                    valueColor: const AlwaysStoppedAnimation(AncientColors.accentOrange),
+                    minHeight: 8,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text('$exp / $maxExp 修为', style: const TextStyle(fontSize: 12, color: AncientColors.textMuted)),
+              ],
+            ),
           ),
         ],
       ),
-      body: c == null
-          ? const Center(child: CircularProgressIndicator())
-          : SafeArea(
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Row(
-                          children: [
-                            RealmBadge(realmName: c.realmName, subStage: c.subStage),
-                            SizedBox(width: 16.w),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('${c.realmName} · Layer ${c.subStage}',
-                                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
-                                  SizedBox(height: 8.h),
-                                  LinearProgressIndicator(
-                                    value: c.maxExp > 0 ? c.exp / c.maxExp : 0,
-                                    backgroundColor: Colors.grey[200],
-                                    minHeight: 8,
-                                  ),
-                                  SizedBox(height: 4.h),
-                                  Text('${c.exp} / ${c.maxExp} EXP',
-                                      style: TextStyle(fontSize: 12.sp, color: Colors.grey[600])),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Energy', style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600)),
-                            SizedBox(height: 8.h),
-                            EnergyBar(currentEnergy: c.currentEnergy, maxEnergy: c.maxEnergy),
-                            SizedBox(height: 4.h),
-                            Text('Consecutive: ${c.consecutiveDays}d  Total: ${c.totalPracticeDays}d',
-                                style: TextStyle(fontSize: 12.sp, color: Colors.grey[600])),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Text("Today's Practice", style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
-                    SizedBox(height: 12.h),
-                    if (c.currentEnergy <= 0)
-                      Card(
-                        color: Colors.grey[100],
-                        child: Padding(
-                          padding: EdgeInsets.all(16.w),
-                          child: Row(
-                            children: [
-                              Icon(Icons.info_outline, color: Colors.orange[700]),
-                              SizedBox(width: 12.w),
-                              Expanded(child: Text('Energy depleted. Rest to recover.', style: TextStyle(fontSize: 14.sp))),
-                            ],
-                          ),
-                        ),
-                      )
-                    else ...[
-                      _PracticeTile(icon: Icons.menu_book, label: 'Vocabulary', isDone: false, onTap: () {}),
-                      _PracticeTile(icon: Icons.hearing, label: 'Listening', isDone: false, onTap: () {}),
-                      _PracticeTile(icon: Icons.auto_stories, label: 'Reading', isDone: false, onTap: () {}),
-                      _PracticeTile(icon: Icons.record_voice_over, label: 'Speaking', isDone: false, onTap: () {}),
-                      _PracticeTile(icon: Icons.edit, label: 'Writing', isDone: false, onTap: () {}),
-                    ],
-                  ],
-                ),
-              ),
-            ),
     );
   }
-}
 
-class _PracticeTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isDone;
-  final VoidCallback onTap;
-  const _PracticeTile({required this.icon, required this.label, required this.isDone, required this.onTap});
+  Widget _energyCard(int current, int max, int consecutive, int total) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AncientColors.subPanelBg,
+        border: Border.all(color: AncientColors.subBorder),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('灵力', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AncientColors.textDark)),
+          const SizedBox(height: 8),
+          EnergyBar(currentEnergy: current, maxEnergy: max),
+          const SizedBox(height: 4),
+          Text('连续 $consecutive 天 · 累计 $total 天', style: const TextStyle(fontSize: 12, color: AncientColors.textMuted)),
+        ],
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: Icon(icon, color: isDone ? Colors.green : null),
-        title: Text(label),
-        trailing: isDone ? const Icon(Icons.check_circle, color: Colors.green) : const Icon(Icons.chevron_right),
-        onTap: onTap,
+  Widget _energyDepletedCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AncientColors.subPanelBg,
+        border: Border.all(color: AncientColors.subBorder),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: Colors.orange),
+          const SizedBox(width: 12),
+          const Expanded(child: Text('灵力耗尽，休息恢复中...', style: TextStyle(fontSize: 14, color: AncientColors.textMuted))),
+        ],
+      ),
+    );
+  }
+
+  Widget _practiceTile(IconData icon, String label, bool isDone, [VoidCallback? onTap]) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AncientColors.panelBg,
+          border: Border.all(color: AncientColors.subBorder),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: ListTile(
+          dense: true,
+          leading: Icon(icon, color: isDone ? Colors.green : AncientColors.woodLight),
+          title: Text(label, style: const TextStyle(color: AncientColors.textDark)),
+          trailing: isDone
+              ? const Icon(Icons.check_circle, color: Colors.green)
+              : const Icon(Icons.chevron_right, color: AncientColors.textMuted),
+          onTap: onTap ?? () {},
+        ),
       ),
     );
   }

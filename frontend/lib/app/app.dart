@@ -22,6 +22,12 @@ class _EnglishCultivationAppState extends ConsumerState<EnglishCultivationApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
 
+    ref.listen<AuthState>(authProvider, (prev, next) {
+      if (prev?.status != next.status && next.status != AuthStatus.uninitialized) {
+        router.refresh();
+      }
+    });
+
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,

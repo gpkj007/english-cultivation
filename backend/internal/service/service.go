@@ -16,6 +16,7 @@ type Service struct {
 	Auth      *AuthService
 	Character *CharacterService
 	Energy    *EnergyService
+	Practice  *PracticeService
 }
 
 func New(logger *zap.Logger, db *pgxpool.Pool, rdb *redis.Client, cfg *config.Config) *Service {
@@ -28,5 +29,6 @@ func New(logger *zap.Logger, db *pgxpool.Pool, rdb *redis.Client, cfg *config.Co
 	svc.Auth = &AuthService{svc: svc}
 	svc.Character = &CharacterService{svc: svc}
 	svc.Energy = &EnergyService{svc: svc}
+	svc.Practice = &PracticeService{svc: svc}
 	return svc
 }

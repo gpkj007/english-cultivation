@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _tokenKey = 'auth_token';
+const _phoneKey = 'saved_phone';
+const _passwordKey = 'saved_password';
 
 String get _baseUrl {
   if (kIsWeb) return 'http://localhost:8080/api/v1';
@@ -60,6 +62,31 @@ class ApiClient {
   Future<void> clearToken() async {
     final prefs = await _prefs;
     await prefs.remove(_tokenKey);
+  }
+
+  Future<String?> getSavedPhone() async {
+    final prefs = await _prefs;
+    return prefs.getString(_phoneKey);
+  }
+
+  Future<void> saveCredentials(String phone, String password) async {
+    final prefs = await _prefs;
+    await prefs.setString(_phoneKey, phone);
+    await prefs.setString(_passwordKey, password);
+  }
+
+  Future<Map<String, String>?> getSavedCredentials() async {
+    final prefs = await _prefs;
+    final phone = prefs.getString(_phoneKey);
+    final password = prefs.getString(_passwordKey);
+    if (phone == null || password == null) return null;
+    return {'phone': phone, 'password': password};
+  }
+
+  Future<void> clearCredentials() async {
+    final prefs = await _prefs;
+    await prefs.remove(_phoneKey);
+    await prefs.remove(_passwordKey);
   }
 
   Future<Response> get(String path, {Map<String, dynamic>? params}) =>

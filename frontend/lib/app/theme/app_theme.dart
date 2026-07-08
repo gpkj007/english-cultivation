@@ -189,34 +189,4 @@ class AppTheme {
   static ThemeData get light => cultivation;
 }
 
-/// 境界配色（与产品计划书 §1 等级体系对齐）
-class RealmPalette {
-  final String label;
-  final Color primary;
-  final Color accent;
-  final LinearGradient gradient;
 
-  const RealmPalette._(this.label, this.primary, this.accent, this.gradient);
-
-  static final Map<String, RealmPalette> _byFirstChar = {
-    '练': const RealmPalette._('练气', Color(0xFF4DD0E1), Color(0xFF26C6DA),
-        LinearGradient(colors: [Color(0xFF4DD0E1), Color(0xFF26A69A)])),
-    '筑': const RealmPalette._('筑基', Color(0xFF66BB6A), Color(0xFF43A047),
-        LinearGradient(colors: [Color(0xFF66BB6A), Color(0xFF2E7D32)])),
-    '结': const RealmPalette._('结丹', Color(0xFFFFB74D), Color(0xFFFB8C00),
-        LinearGradient(colors: [Color(0xFFFFB74D), Color(0xFFE65100)])),
-    '元': const RealmPalette._('元婴', Color(0xFFAB47BC), Color(0xFF7B1FA2),
-        LinearGradient(colors: [Color(0xFFAB47BC), Color(0xFF4A148C)])),
-    '化': const RealmPalette._('化神', Color(0xFF5C6BC0), Color(0xFF3949AB),
-        LinearGradient(colors: [Color(0xFF5C6BC0), Color(0xFF1A237E)])),
-    '炼': const RealmPalette._('炼虚', Color(0xFF26A69A), Color(0xFF00897B),
-        LinearGradient(colors: [Color(0xFF26A69A), Color(0xFF004D40)])),
-    '合': const RealmPalette._('合体', Color(0xFFD4AF37), Color(0xFFFFD700),
-        LinearGradient(colors: [Color(0xFFD4AF37), Color(0xFF8C7426)])),
-  };
-
-  static RealmPalette fromName(String realmName) {
-    if (realmName.isEmpty) return _byFirstChar['练']!;
-    return _byFirstChar[realmName[0]] ?? _byFirstChar['练']!;
-  }
-}

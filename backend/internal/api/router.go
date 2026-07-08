@@ -19,6 +19,7 @@ func NewRouter(svc *service.Service, logger *zap.Logger, cfg *config.Config) *gi
 
 	authH := handler.NewAuthHandler(svc, logger)
 	charH := handler.NewCharacterHandler(svc, logger)
+	pracH := handler.NewPracticeHandler(svc, logger)
 
 	r.GET("/health", handler.HealthCheck)
 
@@ -39,6 +40,14 @@ func NewRouter(svc *service.Service, logger *zap.Logger, cfg *config.Config) *gi
 				char.GET("", charH.List)
 				char.GET("/:id", charH.GetDetail)
 				char.POST("/:id/activate", charH.Activate)
+			}
+
+			prac := protected.Group("/practice")
+			{
+				prac.POST("/start", pracH.Start)
+				prac.GET("/:id/question", pracH.Question)
+				prac.POST("/:id/answer", pracH.Answer)
+				prac.POST("/:id/finish", pracH.Finish)
 			}
 		}
 	}
